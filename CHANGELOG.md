@@ -10,6 +10,7 @@ All notable changes to ALICE-Browser will be documented in this file.
 - web から取る画像の本文は 64 MiB まで 宣言長がそれを超える応答と、送られてきた本文が超えた応答は decode しない (従来は本文を全部読んでいた)
 
 ### Changed
+- 依存: alice-text の要求を `">=2.0.0, <4"` に広げる (ALICE-Text 3.0.0 への移行の橋、解決は 2 のまま) Text 3.0.0 は保存する payload を alice-serial の bincode1 で書き (byte は同じ)、多言語表の map を順序付きにする この crate は 3.0.0 で build と試験が通る (`--all-features`、236 件)
 
 - alice-ml / alice-sdf / alice-lol / alice-cache / alice-search / alice-analytics / alice-text / alice-cdn を git の branch main + version で引く CI は隣の checkout と空の stub crate をやめ、全 feature を実物に対して build・clippy・test する (stub のために 3 つの bridge の compile 失敗が見えていなかった)
 
