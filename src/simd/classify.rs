@@ -390,4 +390,34 @@ mod tests {
         assert!(stats.content_nodes >= 1);
         assert!(stats.nav_nodes >= 1);
     }
+
+    /// oracle: every real node is classified by its own features, whatever the node count
+    /// `dom_to_soa` pads to a whole number of `F32x8` loads (8 lanes); `classify_batch` must
+    /// visit exactly those loads, on every target (aarch64 NEON reports `SIMD_WIDTH` 4, x86_64 8)
+    /// counts 1..=40 include every 4·odd (4, 12, 20, 28, 36) that a 4-wide pad leaves short of 8
+    #[test]
+    fn test_classify_every_node_count_from_dom() {
+        use crate::dom::DomNode;
+        use std::collections::HashMap;
+        for n in 1..=40usize {
+            let scripts = (0..n - 1)
+                .map(|_| DomNode::element("script", HashMap::new(), Vec::new()))
+                .collect();
+            let root = DomNode::element("div", HashMap::new(), scripts);
+            let mut soa = crate::simd::soa::dom_to_soa(&root);
+            assert_eq!(soa.count, n);
+            let stats = classify_batch(&mut soa);
+            let classes = soa.classifications.as_slice();
+            assert!(
+                classes.len() >= n,
+                "n={n}: {} classifications",
+                classes.len()
+            );
+            for (i, c) in classes.iter().enumerate().take(n).skip(1) {
+                assert_eq!(*c, CLASS_TRACKER, "n={n}: node {i} is a script");
+            }
+            assert_eq!(stats.total_nodes, n, "n={n}");
+            assert_eq!(stats.tracker_nodes, n - 1, "n={n}: tracker count");
+        }
+    }
 }

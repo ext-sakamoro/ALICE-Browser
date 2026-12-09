@@ -32,11 +32,18 @@ const fn detect_simd_width() -> usize {
     }
 }
 
-/// Align a count up to the next `SIMD_WIDTH` boundary.
+/// Lanes in one `F32x8` / `I32x8` load (the batch width of every SoA kernel in this module)
+///
+/// This is not `SIMD_WIDTH`: that is the hardware register width (4 on NEON), while the
+/// portable vectors always hold 8 lanes. SoA padding and batch counts use `LANES`, so a
+/// 4-wide target pads to whole 8-lane loads instead of half of one.
+pub const LANES: usize = 8;
+
+/// Align a count up to the next `LANES` boundary (a whole number of `F32x8` loads).
 #[inline(always)]
 #[must_use]
 pub const fn align_up(n: usize) -> usize {
-    (n + SIMD_WIDTH - 1) & !(SIMD_WIDTH - 1)
+    (n + LANES - 1) & !(LANES - 1)
 }
 
 /// Portable 8-wide f32 vector (maps to AVX2 __m256 or 2x NEON `float32x4_t`)

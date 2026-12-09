@@ -6,11 +6,11 @@
 //! This lets SIMD load 8 `text_densities` in ONE instruction (sequential memory access),
 //! instead of gathering scattered fields from different cache lines.
 
-use super::{align_up, F32x8, I32x8, SIMD_WIDTH};
+use super::{align_up, F32x8, I32x8, LANES};
 
 /// `SoA` representation of DOM node features for SIMD batch processing.
 ///
-/// Each Vec stores ONE feature across ALL nodes, aligned to `SIMD_WIDTH`.
+/// Each Vec stores ONE feature across ALL nodes, aligned to `LANES`.
 /// Memory layout:
 ///   `tag_types`:      [t0, t1, t2, t3, t4, t5, t6, t7, t8, ...]  ← continuous!
 ///   `text_densities`: [d0, d1, d2, d3, d4, d5, d6, d7, d8, ...]  ← continuous!
@@ -102,7 +102,7 @@ impl NodeFeaturesSoA {
         self.count += 1;
     }
 
-    /// Pad to `SIMD_WIDTH` boundary with zeros (must call before SIMD processing)
+    /// Pad to `LANES` boundary with zeros (must call before SIMD processing)
     pub fn pad_to_simd_width(&mut self) {
         let padded = align_up(self.count);
         while self.tag_types.len() < padded {
@@ -129,7 +129,7 @@ impl NodeFeaturesSoA {
     #[inline(always)]
     #[must_use]
     pub const fn batch_count(&self) -> usize {
-        align_up(self.count) / SIMD_WIDTH
+        align_up(self.count) / LANES
     }
 
     /// Load a batch of 8 f32 values from a feature array at the given batch index
@@ -496,7 +496,7 @@ mod tests {
         assert_eq!(soa.tag_types.len(), 3);
 
         soa.pad_to_simd_width();
-        // After padding, length should be aligned to SIMD_WIDTH
+        // After padding, length should be aligned to LANES
         let aligned = crate::simd::align_up(3);
         assert_eq!(soa.tag_types.len(), aligned);
         assert_eq!(soa.text_densities.len(), aligned);
@@ -527,7 +527,7 @@ mod tests {
         }
         soa.pad_to_simd_width();
         assert!(soa.batch_count() >= 1);
-        assert!(soa.batch_count() * crate::simd::SIMD_WIDTH >= soa.count);
+        assert!(soa.batch_count() * crate::simd::LANES >= soa.count);
     }
 
     #[test]

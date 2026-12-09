@@ -4,6 +4,9 @@ All notable changes to ALICE-Browser will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- aarch64 (Apple Silicon 等) で page を開くと `simd::classify::classify_batch` が範囲外の slice で panic していた `SIMD_WIDTH` は NEON で 4 だが、classify は `F32x8` で 8 lane ずつ読むので、batch 数が data の 2 倍になっていた SoA の pad と batch 数を `F32x8` の lane 数 (新しい `simd::LANES` = 8) に揃えた `SIMD_WIDTH` は hardware の register 幅としてそのまま残す 試験 `test_classify_every_node_count_from_dom` は `dom_to_soa` から node 数 1〜40 で全 node の分類と集計を見る (修正前は aarch64 で red)
+
 ### Security
 - serde / serde_core / serde_derive を 1.0.229 から 1.0.230 へ (1.0.229 が取り下げられた、Cargo.lock、他の依存は動かしていない)
 - serde_json を 1.0.154 から 1.0.157 へ (RUSTSEC-2026-0649 / RUSTSEC-2026-0650、Cargo.lock 1 個、他の依存は動かしていない)
