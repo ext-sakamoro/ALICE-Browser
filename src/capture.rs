@@ -16,6 +16,7 @@
 //! 読み込みが 60 秒で終わらない時、または PNG を書けない時は exit 2 で終わる
 
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use alice_browser::render::RenderMode;
@@ -38,6 +39,7 @@ pub struct Capture {
     last: Option<Instant>,
     frame_ms: Vec<f64>,
     requested: bool,
+    shot: Arc<Mutex<Option<Arc<egui::ColorImage>>>>,
 }
 
 impl Capture {
@@ -73,6 +75,7 @@ impl Capture {
             last: None,
             frame_ms: Vec::new(),
             requested: false,
+            shot: Arc::new(Mutex::new(None)),
         })
     }
 
@@ -119,14 +122,14 @@ impl Capture {
 
         if !self.requested && self.settled >= self.settle_frames {
             self.requested = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot);
+            let slot = Arc::clone(&self.shot);
+            let wake = ctx.clone();
+            ctx.request_screenshot(move |image| {
+                *slot.lock().expect("capture slot") = Some(image);
+                wake.request_repaint();
+            });
         }
-        let shot = ctx.input(|i| {
-            i.raw.events.iter().find_map(|e| match e {
-                egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                _ => None,
-            })
-        });
+        let shot = self.shot.lock().expect("capture slot").take();
         if let Some(image) = shot {
             self.save(&image, app);
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -134,8 +137,8 @@ impl Capture {
     }
 
     fn save(&self, image: &egui::ColorImage, app: &BrowserApp) {
-        let [w, h] = image.size;
-        let rgba: Vec<u8> = image.pixels.iter().flat_map(|c| c.to_array()).collect();
+        let [w, h] = image.resolution();
+        let rgba: Vec<u8> = image.pixels().iter().flat_map(|c| c.to_array()).collect();
         if let Err(e) = image::save_buffer(
             &self.out,
             &rgba,
@@ -162,7 +165,7 @@ impl Capture {
             ms.iter().sum::<f64>() / ms.len() as f64
         };
         let colours = image
-            .pixels
+            .pixels()
             .iter()
             .collect::<std::collections::HashSet<_>>()
             .len();

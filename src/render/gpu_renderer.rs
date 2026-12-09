@@ -61,7 +61,7 @@ impl GpuRenderer {
     /// Try to initialise the GPU renderer. Returns None if no GPU is available.
     #[must_use]
     pub fn new() -> Option<Self> {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
             backends: wgpu::Backends::all(),
             ..Default::default()
         });

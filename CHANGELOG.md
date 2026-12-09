@@ -4,6 +4,12 @@ All notable changes to ALICE-Browser will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- egui / eframe を 0.29 から 0.38 へ、scraper を 0.20 から 0.29 へ、自前の wgpu を 23 から 24 へ (ALICE-SDF と同じ版、eframe 0.38 の描画は wgpu 30 を使う) toolchain の pin は egui 0.38 の rust-version (1.95) と parlance (1.96) に合わせて 1.92.0 から 1.98.1 へ API の追従: `App::update` → `App::ui`、`TopBottomPanel` / `SidePanel` → `Panel`、`Rounding` → `CornerRadius` (角の半径は整数 px に丸まる)、`rect_stroke` / `rect` の stroke は従来と同じ辺の中心 (`StrokeKind::Middle`)、3D の dolly は `raw_scroll_delta` が無くなったので `smooth_scroll_delta` (合計の移動量は同じで、1 回の操作が数 frame に分かれる)
+- eframe の既定から `winit/default` を外し、winit を `wayland-csd-adwaita-notitle` で直接指定する Linux の Wayland では窓の飾りは残るが題名の文字が出なくなる その代わり ab_glyph / owned_ttf_parser / ttf-parser (RUSTSEC-2026-0192) と、egui 0.29 が引いていた quick-xml 0.30 / 0.36 などが lock から無くなり、cargo-deny の advisories は 0 件
+- 画面の確認: 7 画面 (起動直後 / 2D 明 / 2D 暗 / stats 無し / SDF / 3D / OZ) を更新の前後で同じ page から撮った 文字の行間が egui 0.38 の layout で広がり、日本語と英字の高さが揃った 内容と panel の配置は同じ frame 時間は前後とも vsync (約 80 Hz) に張り付き平均 12.4〜13.2 ms で差は測れない
+- clippy 1.98 の指摘 2 件を直す (`collapsible_match`、`drain_collect`)
+
 ### Added
 - 画面の取得と frame 時間の計測: `ALICE_BROWSER_CAPTURE=<png>` で起動すると、`ALICE_BROWSER_URL` / `ALICE_BROWSER_MODE` (`flat` / `sdf` / `3d` / `oz`) / `ALICE_BROWSER_DARK` / `ALICE_BROWSER_STATS` の画面を読み込み後に描き、PNG に保存して終了する frame 時間の平均 / p95 / p99 / 最大を `[alice-browser capture]` の行で出す (`src/capture.rs`、変数が無ければ何もしない)
 

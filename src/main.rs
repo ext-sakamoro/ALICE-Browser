@@ -29,9 +29,10 @@ fn main() {
             ];
             for path in &font_paths {
                 if let Ok(data) = std::fs::read(path) {
-                    fonts
-                        .font_data
-                        .insert("japanese".to_owned(), egui::FontData::from_owned(data));
+                    fonts.font_data.insert(
+                        "japanese".to_owned(),
+                        std::sync::Arc::new(egui::FontData::from_owned(data)),
+                    );
                     fonts
                         .families
                         .get_mut(&egui::FontFamily::Proportional)
@@ -63,19 +64,20 @@ struct Shell {
 }
 
 impl eframe::App for Shell {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
         if let Some(c) = self.capture.as_mut() {
-            c.before_frame(&mut self.app, ctx);
+            c.before_frame(&mut self.app, &ctx);
         }
-        self.app.frame(ctx);
+        self.app.frame(ui, &ctx);
         if let Some(c) = self.capture.as_mut() {
-            c.after_frame(&self.app, ctx);
+            c.after_frame(&self.app, &ctx);
         }
     }
 }
 
 impl BrowserApp {
-    fn frame(&mut self, ctx: &egui::Context) {
+    fn frame(&mut self, root: &mut egui::Ui, ctx: &egui::Context) {
         self.check_fetch();
 
         // OZ: handle pending URL navigation from double-click
@@ -137,22 +139,22 @@ impl BrowserApp {
         }
 
         // Top toolbar
-        egui::TopBottomPanel::top("toolbar").show(ctx, |ui| {
+        egui::Panel::top("toolbar").show(root, |ui| {
             self.draw_toolbar(ui, ctx);
         });
 
         // Stats side panel
         if self.show_stats {
-            egui::SidePanel::right("stats")
-                .default_width(220.0)
-                .show(ctx, |ui| {
+            egui::Panel::right("stats")
+                .default_size(220.0)
+                .show(root, |ui| {
                     self.draw_stats_panel(ui);
                 });
         }
 
         // Main content area
         let ctx_clone = ctx.clone();
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show(root, |ui| {
             self.draw_content(ui, &ctx_clone);
         });
     }

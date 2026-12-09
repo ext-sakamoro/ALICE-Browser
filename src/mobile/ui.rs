@@ -205,7 +205,7 @@ impl MobileUI {
                 egui::vec2(available.width(), status_height),
             );
             let builder = egui::UiBuilder::new().max_rect(status_rect);
-            ui.allocate_new_ui(builder, |ui| {
+            ui.scope_builder(builder, |ui| {
                 self.render_status_bar(ui);
             });
         }
@@ -225,7 +225,7 @@ impl MobileUI {
                 egui::vec2(available.width(), bottom_height),
             );
             let builder = egui::UiBuilder::new().max_rect(bottom_rect);
-            ui.allocate_new_ui(builder, |ui| {
+            ui.scope_builder(builder, |ui| {
                 self.render_bottom_bar(ui);
             });
         }

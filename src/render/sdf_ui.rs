@@ -162,19 +162,19 @@ fn emit_sdf_primitives(
             });
         }
         // Containers: subtle background if content-rich
-        "div" | "section" | "article" | "main" => {
-            if node.classification == Classification::Content && b.height > 0.0 {
-                primitives.push(SdfPrimitive::RoundedBox {
-                    center: [
-                        (b.x + b.width / 2.0) * scale,
-                        -(b.y + b.height / 2.0) * scale,
-                        z - 0.001,
-                    ],
-                    size: [b.width * scale, b.height * scale, 0.001 * scale],
-                    radius: 2.0 * scale,
-                    color: [1.0, 1.0, 1.0, 0.5],
-                });
-            }
+        "div" | "section" | "article" | "main"
+            if node.classification == Classification::Content && b.height > 0.0 =>
+        {
+            primitives.push(SdfPrimitive::RoundedBox {
+                center: [
+                    (b.x + b.width / 2.0) * scale,
+                    -(b.y + b.height / 2.0) * scale,
+                    z - 0.001,
+                ],
+                size: [b.width * scale, b.height * scale, 0.001 * scale],
+                radius: 2.0 * scale,
+                color: [1.0, 1.0, 1.0, 0.5],
+            });
         }
         _ => {}
     }

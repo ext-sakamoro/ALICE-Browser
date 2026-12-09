@@ -85,7 +85,7 @@ impl BrowserApp {
                     // Inject any prefetched texts that arrived while in another mode
                     if !self.oz_prefetch_buffer.is_empty() {
                         if let Some(ref mut ss) = self.stream_state {
-                            ss.append_texts(self.oz_prefetch_buffer.drain(..).collect());
+                            ss.append_texts(std::mem::take(&mut self.oz_prefetch_buffer));
                         }
                     }
                 } else {
@@ -240,7 +240,7 @@ impl BrowserApp {
 
             // Scroll to dolly in/out (zoom)
             if response.hovered() {
-                let scroll = ui.input(|i| i.raw_scroll_delta.y);
+                let scroll = ui.input(|i| i.smooth_scroll_delta.y);
                 if scroll.abs() > 0.1 {
                     self.cam_params.distance *= scroll.mul_add(-0.003, 1.0);
                     self.cam_params.distance = self.cam_params.distance.clamp(0.2, 100.0);
@@ -400,6 +400,7 @@ impl BrowserApp {
                                 1.5,
                                 egui::Color32::from_rgba_unmultiplied(r, g, b, 160),
                             ),
+                            egui::StrokeKind::Middle,
                         );
                     }
                 }
@@ -499,6 +500,7 @@ impl BrowserApp {
                                     (holo_alpha * 180.0) as u8,
                                 ),
                             ),
+                            egui::StrokeKind::Middle,
                         );
 
                         // Top scanline accent

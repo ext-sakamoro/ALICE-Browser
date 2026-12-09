@@ -19,12 +19,16 @@ path = "src/lib.rs"
 [dependencies]
 # Web fetching & parsing
 reqwest = { version = "0.12", features = ["blocking"] }
-scraper = "0.20"
+scraper = "0.29"
 url = "2"
 
 # GUI
-eframe = "0.29"
-egui = "0.29"
+# eframe の既定から `winit/default` だけを外す: winit の既定の `wayland-csd-adwaita` は Linux の
+# Wayland の窓の題名の描画に ab_glyph / ttf-parser (RUSTSEC-2026-0192) を引く 代わりに winit を
+# `wayland-csd-adwaita-notitle` で直接指定する (窓の飾りは残り、Wayland の題名の文字だけが出なくなる)
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "links", "system_fonts", "wayland", "web_screen_reader", "wgpu", "x11"] }
+egui = "0.38"
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen", "wayland-csd-adwaita-notitle"] }
 
 # Image decoding
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
@@ -47,7 +51,7 @@ alice-text = { git = "https://github.com/ext-sakamoro/ALICE-Text", branch = "mai
 alice-cdn = { git = "https://github.com/ext-sakamoro/ALICE-CDN", branch = "main", version = "0.2.0", optional = true }
 
 # GPU rendering (same versions as ALICE-SDF)
-wgpu = { version = "23", optional = true }
+wgpu = { version = "24", optional = true }
 pollster = { version = "0.4", optional = true }
 bytemuck = { version = "1.21", features = ["derive"], optional = true }
 

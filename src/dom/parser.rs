@@ -27,7 +27,7 @@ pub fn parse_html(html: &str, url: &str) -> DomTree {
 }
 
 fn convert_element(el: ElementRef<'_>) -> DomNode {
-    let tag = el.value().name.local.as_ref().to_string();
+    let tag = el.value().name().to_string();
     let attributes: HashMap<String, String> = el
         .value()
         .attrs()

@@ -3,7 +3,7 @@
 //! Draws `PaintElements` using egui's Painter API with smooth hover
 //! animations, drop shadows, and rounded corners inspired by SDF rendering.
 
-use egui::{Color32, FontId, Pos2, Rect, Rounding, Stroke, TextureHandle, Vec2};
+use egui::{Color32, CornerRadius, FontId, Pos2, Rect, Stroke, StrokeKind, TextureHandle, Vec2};
 use std::collections::HashMap;
 
 use crate::render::sdf_ui::{PaintElement, PaintKind};
@@ -112,7 +112,7 @@ impl SdfPaintState {
             };
 
             // Page background
-            painter.rect_filled(full_rect, Rounding::ZERO, theme.page_bg);
+            painter.rect_filled(full_rect, CornerRadius::ZERO, theme.page_bg);
 
             let mouse_pos = response.hover_pos();
 
@@ -156,7 +156,7 @@ impl SdfPaintState {
 
                 let is_hovered = self.hovered_id == Some(elem.id);
                 let hover_t = ctx.animate_value_with_time(
-                    egui::Id::new(("sdf_h", elem.id)),
+                    egui::Id::unique(("sdf_h", elem.id)),
                     if is_hovered { 1.0 } else { 0.0 },
                     0.15,
                 );
@@ -166,16 +166,16 @@ impl SdfPaintState {
 
                 match elem.kind {
                     PaintKind::Card => draw_card(&painter, rect, elem, hover_t, &theme),
-                    PaintKind::Heading => draw_heading(&painter, ctx, rect, elem, hover_t, &theme),
-                    PaintKind::Text => draw_text(&painter, ctx, rect, elem, &theme),
+                    PaintKind::Heading => draw_heading(&painter, rect, elem, hover_t, &theme),
+                    PaintKind::Text => draw_text(&painter, rect, elem, &theme),
                     PaintKind::Link => {
-                        draw_link(&painter, ctx, rect, elem, hover_t, &theme);
+                        draw_link(&painter, rect, elem, hover_t, &theme);
                         if is_hovered {
                             ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
                         }
                     }
                     PaintKind::Button => {
-                        draw_button(&painter, ctx, rect, elem, hover_t);
+                        draw_button(&painter, rect, elem, hover_t);
                         if is_hovered {
                             ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
                         }
@@ -239,7 +239,6 @@ fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
 
 fn paint_text_wrapped(
     painter: &egui::Painter,
-    ctx: &egui::Context,
     pos: Pos2,
     text: &str,
     font_size: f32,
@@ -255,7 +254,7 @@ fn paint_text_wrapped(
         color,
         max_width,
     );
-    let galley = ctx.fonts(|f: &egui::epaint::Fonts| f.layout_job(job));
+    let galley = painter.layout_job(job);
     let size = galley.rect.size();
     painter.galley(pos, galley, color);
     Rect::from_min_size(pos, size)
@@ -272,7 +271,7 @@ fn draw_card(
 ) {
     let shadow_depth = elem.shadow_depth * hover_t.mul_add(1.5, 1.0);
     let radius = hover_t.mul_add(2.0, elem.corner_radius);
-    let rounding = Rounding::same(radius);
+    let rounding = CornerRadius::from(radius);
 
     // Multi-layer soft shadow
     for i in 0..3 {
@@ -281,7 +280,7 @@ fn draw_card(
         let shadow_rect = rect.translate(Vec2::new(0.0, offset));
         painter.rect_filled(
             shadow_rect.expand(offset * 0.5),
-            Rounding::same(radius + offset),
+            CornerRadius::from(radius + offset),
             Color32::from_rgba_premultiplied(0, 0, 0, alpha),
         );
     }
@@ -296,13 +295,13 @@ fn draw_card(
             rect,
             rounding,
             Stroke::new(1.0, Color32::from_rgba_premultiplied(0, 100, 220, alpha)),
+            StrokeKind::Middle,
         );
     }
 }
 
 fn draw_heading(
     painter: &egui::Painter,
-    ctx: &egui::Context,
     rect: Rect,
     elem: &PaintElement,
     hover_t: f32,
@@ -318,7 +317,7 @@ fn draw_heading(
             );
             painter.rect_filled(
                 bar,
-                Rounding::same(1.5),
+                CornerRadius::from(1.5),
                 Color32::from_rgba_premultiplied(
                     theme.heading_accent.r(),
                     theme.heading_accent.g(),
@@ -330,29 +329,14 @@ fn draw_heading(
 
         let color = lerp_color(theme.heading_color, theme.heading_accent, hover_t * 0.3);
 
-        paint_text_wrapped(
-            painter,
-            ctx,
-            rect.min,
-            text,
-            elem.font_size,
-            color,
-            rect.width(),
-        );
+        paint_text_wrapped(painter, rect.min, text, elem.font_size, color, rect.width());
     }
 }
 
-fn draw_text(
-    painter: &egui::Painter,
-    ctx: &egui::Context,
-    rect: Rect,
-    elem: &PaintElement,
-    theme: &Theme,
-) {
+fn draw_text(painter: &egui::Painter, rect: Rect, elem: &PaintElement, theme: &Theme) {
     if let Some(ref text) = elem.text {
         paint_text_wrapped(
             painter,
-            ctx,
             rect.min,
             text,
             elem.font_size,
@@ -364,7 +348,6 @@ fn draw_text(
 
 fn draw_link(
     painter: &egui::Painter,
-    ctx: &egui::Context,
     rect: Rect,
     elem: &PaintElement,
     hover_t: f32,
@@ -386,7 +369,7 @@ fn draw_link(
             );
             painter.rect_filled(
                 bg_rect,
-                Rounding::same(3.0),
+                CornerRadius::from(3.0),
                 Color32::from_rgba_premultiplied(
                     theme.link_color.r(),
                     theme.link_color.g(),
@@ -397,15 +380,8 @@ fn draw_link(
         }
 
         // Text
-        let text_rect = paint_text_wrapped(
-            painter,
-            ctx,
-            rect.min,
-            text,
-            elem.font_size,
-            color,
-            rect.width(),
-        );
+        let text_rect =
+            paint_text_wrapped(painter, rect.min, text, elem.font_size, color, rect.width());
 
         // Underline
         let alpha = (hover_t.mul_add(0.6, 0.4) * 255.0) as u8;
@@ -425,15 +401,9 @@ fn draw_link(
     }
 }
 
-fn draw_button(
-    painter: &egui::Painter,
-    ctx: &egui::Context,
-    rect: Rect,
-    elem: &PaintElement,
-    hover_t: f32,
-) {
+fn draw_button(painter: &egui::Painter, rect: Rect, elem: &PaintElement, hover_t: f32) {
     let radius = hover_t.mul_add(2.0, elem.corner_radius);
-    let rounding = Rounding::same(radius);
+    let rounding = CornerRadius::from(radius);
 
     // Shadow
     let shadow_d = elem.shadow_depth * (1.0 + hover_t);
@@ -441,7 +411,7 @@ fn draw_button(
         let sr = rect.translate(Vec2::new(0.0, shadow_d));
         painter.rect_filled(
             sr,
-            Rounding::same(radius + 1.0),
+            CornerRadius::from(radius + 1.0),
             Color32::from_rgba_premultiplied(0, 0, 0, 20),
         );
     }
@@ -455,7 +425,6 @@ fn draw_button(
     if let Some(ref text) = elem.text {
         paint_text_wrapped(
             painter,
-            ctx,
             rect.center() - Vec2::new(0.0, elem.font_size * 0.5),
             text,
             elem.font_size,
@@ -481,7 +450,7 @@ fn draw_image_placeholder(
     theme: &Theme,
     textures: &HashMap<String, TextureHandle>,
 ) {
-    let r = Rounding::same(elem.corner_radius + hover_t);
+    let r = CornerRadius::from(elem.corner_radius + hover_t);
 
     // If we have a loaded texture for this image, draw it
     if let Some(ref url) = elem.image_url {
@@ -491,7 +460,12 @@ fn draw_image_placeholder(
             painter.image(tex.id(), rect, uv, Color32::WHITE);
             // Border on hover
             if hover_t > 0.01 {
-                painter.rect_stroke(rect, r, Stroke::new(1.0, theme.img_border));
+                painter.rect_stroke(
+                    rect,
+                    r,
+                    Stroke::new(1.0, theme.img_border),
+                    StrokeKind::Middle,
+                );
             }
             return;
         }
@@ -499,7 +473,12 @@ fn draw_image_placeholder(
 
     // Fallback placeholder
     painter.rect_filled(rect, r, theme.img_bg);
-    painter.rect_stroke(rect, r, Stroke::new(1.0, theme.img_border));
+    painter.rect_stroke(
+        rect,
+        r,
+        Stroke::new(1.0, theme.img_border),
+        StrokeKind::Middle,
+    );
     painter.text(
         rect.center(),
         egui::Align2::CENTER_CENTER,
