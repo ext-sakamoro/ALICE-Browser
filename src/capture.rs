@@ -16,7 +16,7 @@
 //! 読み込みが 60 秒で終わらない時、または PNG を書けない時は exit 2 で終わる
 
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
 
 use alice_browser::render::RenderMode;
@@ -125,11 +125,17 @@ impl Capture {
             let slot = Arc::clone(&self.shot);
             let wake = ctx.clone();
             ctx.request_screenshot(move |image| {
-                *slot.lock().expect("capture slot") = Some(image);
+                // the slot holds only the last image, so a poisoned lock (a panic elsewhere while it was held)
+                // leaves nothing half-written: take the guard back instead of panicking
+                *slot.lock().unwrap_or_else(PoisonError::into_inner) = Some(image);
                 wake.request_repaint();
             });
         }
-        let shot = self.shot.lock().expect("capture slot").take();
+        let shot = self
+            .shot
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
         if let Some(image) = shot {
             self.save(&image, app);
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);

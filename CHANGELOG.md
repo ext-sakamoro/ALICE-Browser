@@ -15,6 +15,7 @@ All notable changes to ALICE-Browser will be documented in this file.
 - 画面の取得と frame 時間の計測: `ALICE_BROWSER_CAPTURE=<png>` で起動すると、`ALICE_BROWSER_URL` / `ALICE_BROWSER_MODE` (`flat` / `sdf` / `3d` / `oz`) / `ALICE_BROWSER_DARK` / `ALICE_BROWSER_STATS` の画面を読み込み後に描き、PNG に保存して終了する frame 時間の平均 / p95 / p99 / 最大を `[alice-browser capture]` の行で出す (`src/capture.rs`、変数が無ければ何もしない)
 
 ### Fixed
+- capture: 撮影の画像を受ける lock が poison の時も panic せず値を取り戻す (`.expect` 2 か所を `PoisonError::into_inner` に、slot は最後の画像だけを持つので途中の状態は残らない)
 - aarch64 (Apple Silicon 等) で page を開くと `simd::classify::classify_batch` が範囲外の slice で panic していた `SIMD_WIDTH` は NEON で 4 だが、classify は `F32x8` で 8 lane ずつ読むので、batch 数が data の 2 倍になっていた SoA の pad と batch 数を `F32x8` の lane 数 (新しい `simd::LANES` = 8) に揃えた `SIMD_WIDTH` は hardware の register 幅としてそのまま残す 試験 `test_classify_every_node_count_from_dom` は `dom_to_soa` から node 数 1〜40 で全 node の分類と集計を見る (修正前は aarch64 で red)
 
 ### Security
