@@ -4,6 +4,9 @@ All notable changes to ALICE-Browser will be documented in this file.
 
 ## [Unreleased]
 
+### Security
+- `scripts/lock_audit.py` と試験、`.github/workflows/lock-audit.yml` を追加: 追跡している Cargo.lock を cargo audit で読み、脆弱性と unmaintained / unsound の通知で fail する (main / ci/ の push と週 1 回) 受け入れは `.cargo/audit.toml` に期限と理由を書いた行だけ: paste 1.0.15 (RUSTSEC-2024-0436、wgpu 経由) と zvariant 5.15.1 / zbus_names 4.3.5 / zvariant_derive 5.15.1 (RUSTSEC-2026-0370 / 0371 / 0372、Linux の画面読み上げ対応 accesskit_unix 経由、どれも最新版) を 2027-03-09 まで preflight も作り直す
+
 ### Changed
 - egui / eframe を 0.29 から 0.38 へ、scraper を 0.20 から 0.29 へ、自前の wgpu を 23 から 24 へ (ALICE-SDF と同じ版、eframe 0.38 の描画は wgpu 30 を使う) toolchain の pin は egui 0.38 の rust-version (1.95) と parlance (1.96) に合わせて 1.92.0 から 1.98.1 へ API の追従: `App::update` → `App::ui`、`TopBottomPanel` / `SidePanel` → `Panel`、`Rounding` → `CornerRadius` (角の半径は整数 px に丸まる)、`rect_stroke` / `rect` の stroke は従来と同じ辺の中心 (`StrokeKind::Middle`)、3D の dolly は `raw_scroll_delta` が無くなったので `smooth_scroll_delta` (合計の移動量は同じで、1 回の操作が数 frame に分かれる)
 - eframe の既定から `winit/default` を外し、winit を `wayland-csd-adwaita-notitle` で直接指定する Linux の Wayland では窓の飾りは残るが題名の文字が出なくなる その代わり ab_glyph / owned_ttf_parser / ttf-parser (RUSTSEC-2026-0192) と、egui 0.29 が引いていた quick-xml 0.30 / 0.36 などが lock から無くなり、cargo-deny の advisories は 0 件
