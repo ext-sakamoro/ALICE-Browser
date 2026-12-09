@@ -9,6 +9,7 @@ All notable changes to ALICE-Browser will be documented in this file.
 - eframe の既定から `winit/default` を外し、winit を `wayland-csd-adwaita-notitle` で直接指定する Linux の Wayland では窓の飾りは残るが題名の文字が出なくなる その代わり ab_glyph / owned_ttf_parser / ttf-parser (RUSTSEC-2026-0192) と、egui 0.29 が引いていた quick-xml 0.30 / 0.36 などが lock から無くなり、cargo-deny の advisories は 0 件
 - 画面の確認: 7 画面 (起動直後 / 2D 明 / 2D 暗 / stats 無し / SDF / 3D / OZ) を更新の前後で同じ page から撮った 文字の行間が egui 0.38 の layout で広がり、日本語と英字の高さが揃った 内容と panel の配置は同じ frame 時間は前後とも vsync (約 80 Hz) に張り付き平均 12.4〜13.2 ms で差は測れない
 - clippy 1.98 の指摘 2 件を直す (`collapsible_match`、`drain_collect`)
+- Cargo.lock: gpu-allocator 0.28.0 の windows を wgpu-hal 30 と同じ 0.62.2 に揃える (0.58.0 のままでは Windows の dx12 backend が compile できない)
 
 ### Added
 - 画面の取得と frame 時間の計測: `ALICE_BROWSER_CAPTURE=<png>` で起動すると、`ALICE_BROWSER_URL` / `ALICE_BROWSER_MODE` (`flat` / `sdf` / `3d` / `oz`) / `ALICE_BROWSER_DARK` / `ALICE_BROWSER_STATS` の画面を読み込み後に描き、PNG に保存して終了する frame 時間の平均 / p95 / p99 / 最大を `[alice-browser capture]` の行で出す (`src/capture.rs`、変数が無ければ何もしない)
