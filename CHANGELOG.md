@@ -5,6 +5,7 @@ All notable changes to ALICE-Browser will be documented in this file.
 ## [Unreleased]
 
 ### Security
+- serde / serde_core / serde_derive を 1.0.229 から 1.0.230 へ (1.0.229 が取り下げられた、Cargo.lock、他の依存は動かしていない)
 - serde_json を 1.0.154 から 1.0.157 へ (RUSTSEC-2026-0649 / RUSTSEC-2026-0650、Cargo.lock 1 個、他の依存は動かしていない)
 
 - web から取った画像は上限 (1 辺 16384 px、確保 256 MiB) の内でだけ decode する 上限は header の段で拒み、pixel を 1 つも decode しない 256 MiB は decoder の buffer と、変換後の RGBA (1 pixel 4 byte、元の色形式によらない) の両方に掛かる (従来の `image::load_from_memory` は既定の 512 MiB まで確保し、灰色の画像は RGBA への変換で 4 倍に膨らんだ)
