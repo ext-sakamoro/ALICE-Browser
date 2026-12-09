@@ -1,6 +1,7 @@
 use eframe::egui;
 
 mod app;
+mod capture;
 mod oz;
 mod ui;
 
@@ -46,14 +47,35 @@ fn main() {
             }
             cc.egui_ctx.set_fonts(fonts);
 
-            Ok(Box::new(BrowserApp::default()))
+            Ok(Box::new(Shell {
+                app: BrowserApp::default(),
+                capture: capture::Capture::from_env(),
+            }))
         }),
     )
     .expect("Failed to start ALICE Browser");
 }
 
-impl eframe::App for BrowserApp {
+/// the app, plus the screen capture when `ALICE_BROWSER_CAPTURE` is set (see `capture`)
+struct Shell {
+    app: BrowserApp,
+    capture: Option<capture::Capture>,
+}
+
+impl eframe::App for Shell {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if let Some(c) = self.capture.as_mut() {
+            c.before_frame(&mut self.app, ctx);
+        }
+        self.app.frame(ctx);
+        if let Some(c) = self.capture.as_mut() {
+            c.after_frame(&self.app, ctx);
+        }
+    }
+}
+
+impl BrowserApp {
+    fn frame(&mut self, ctx: &egui::Context) {
         self.check_fetch();
 
         // OZ: handle pending URL navigation from double-click
