@@ -9,7 +9,11 @@ use app::BrowserApp;
 use oz::resolve_url;
 
 fn main() {
-    env_logger::init();
+    // RUST_LOG が無い時の既定は env_logger と同じ error、撮影の結果の行 (capture) だけは info で出す
+    env_logger::Builder::from_env(
+        env_logger::Env::default().default_filter_or("error,alice_browser::capture=info"),
+    )
+    .init();
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([1280.0, 800.0]),

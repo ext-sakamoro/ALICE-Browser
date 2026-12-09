@@ -52,7 +52,7 @@ impl Capture {
             Ok("oz") => RenderMode::OzMode,
             Ok("flat") | Err(_) => RenderMode::Flat,
             Ok(other) => {
-                eprintln!("[alice-browser capture] unknown ALICE_BROWSER_MODE {other:?}");
+                log::error!("[alice-browser capture] unknown ALICE_BROWSER_MODE {other:?}");
                 std::process::exit(2);
             }
         };
@@ -98,7 +98,7 @@ impl Capture {
     pub fn after_frame(&mut self, app: &BrowserApp, ctx: &egui::Context) {
         ctx.request_repaint();
         if self.started.elapsed().as_secs() > TIMEOUT_SECS {
-            eprintln!(
+            log::error!(
                 "[alice-browser capture] timeout after {TIMEOUT_SECS} s (loading={} page={} error={:?})",
                 app.loading,
                 app.page.is_some(),
@@ -146,7 +146,7 @@ impl Capture {
             h as u32,
             image::ColorType::Rgba8,
         ) {
-            eprintln!(
+            log::error!(
                 "[alice-browser capture] cannot write {}: {e}",
                 self.out.display()
             );
@@ -169,7 +169,7 @@ impl Capture {
             .iter()
             .collect::<std::collections::HashSet<_>>()
             .len();
-        eprintln!(
+        log::info!(
             "[alice-browser capture] saved {} {w}x{h} colours {colours} mode {:?} dark {} stats {} url {:?} error {:?} frames {} mean {mean:.2} ms p95 {:.2} p99 {:.2} max {:.2}",
             self.out.display(),
             self.mode,
