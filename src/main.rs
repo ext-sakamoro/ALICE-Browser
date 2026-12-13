@@ -8,6 +8,11 @@ mod ui;
 use app::BrowserApp;
 use oz::resolve_url;
 
+// the program's allocator: mimalloc with the `mimalloc` feature
+#[cfg(all(feature = "mimalloc", not(target_env = "msvc")))]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn main() {
     // RUST_LOG が無い時の既定は env_logger と同じ error、撮影の結果の行 (capture) だけは info で出す
     env_logger::Builder::from_env(
