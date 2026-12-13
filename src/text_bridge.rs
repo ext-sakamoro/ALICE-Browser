@@ -157,3 +157,93 @@ pub fn decompress_page_text(data: &[u8]) -> Result<String, String> {
         .decompress(data)
         .map_err(|e| format!("Decompression failed: {}", e))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn classified(text: &str, class: Classification) -> DomNode {
+        let mut n = DomNode::text(text);
+        n.classification = class;
+        n
+    }
+
+    /// a page: two content paragraphs, a navigation link, an advertisement and a script
+    fn page() -> DomTree {
+        let script = DomNode::element(
+            "script",
+            HashMap::new(),
+            vec![classified("track()", Classification::Unknown)],
+        );
+        let body = DomNode::element(
+            "body",
+            HashMap::new(),
+            vec![
+                classified("Home", Classification::Navigation),
+                DomNode::text("The first paragraph of the article."),
+                classified("BUY NOW", Classification::Advertisement),
+                script,
+                DomNode::text("The second paragraph, with ünïcödé and 日本語."),
+            ],
+        );
+        DomTree {
+            root: DomNode::document(vec![body]),
+            url: "https://localhost/article".into(),
+            title: "article".into(),
+        }
+    }
+
+    #[test]
+    fn content_text_keeps_only_content_nodes_in_document_order() {
+        let t = page();
+        assert_eq!(
+            extract_content_text(&t.root),
+            "The first paragraph of the article. The second paragraph, with ünïcödé and 日本語."
+        );
+    }
+
+    #[test]
+    fn all_text_drops_ads_trackers_and_scripts() {
+        let t = page();
+        assert_eq!(
+            extract_all_text(&t.root),
+            "Home The first paragraph of the article. The second paragraph, with ünïcödé and 日本語."
+        );
+    }
+
+    #[test]
+    fn page_text_round_trips_through_the_codec() {
+        let t = page();
+        let c = compress_page_text(&t).expect("content text compresses");
+        let content = extract_content_text(&t.root);
+        assert_eq!(c.content_text_len, content.len());
+        assert_eq!(c.original_text_len, extract_all_text(&t.root).len());
+        assert!(!c.compressed.is_empty());
+        assert_eq!(
+            decompress_page_text(&c.compressed).expect("decompresses"),
+            content
+        );
+    }
+
+    #[test]
+    fn all_text_round_trips_through_the_codec() {
+        let t = page();
+        let c = compress_all_text(&t).expect("visible text compresses");
+        assert_eq!(
+            decompress_page_text(&c.compressed).expect("decompresses"),
+            extract_all_text(&t.root)
+        );
+    }
+
+    #[test]
+    fn a_page_without_content_is_refused() {
+        let t = DomTree {
+            root: DomNode::document(vec![classified("Home", Classification::Navigation)]),
+            url: "https://localhost/".into(),
+            title: String::new(),
+        };
+        assert!(compress_page_text(&t).is_err());
+        assert!(decompress_page_text(b"not a container").is_err());
+    }
+}

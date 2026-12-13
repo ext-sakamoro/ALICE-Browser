@@ -166,6 +166,7 @@ dependencies = [
  "env_logger",
  "image",
  "log",
+ "mimalloc",
  "pollster 0.4.0",
  "rayon",
  "reqwest",
@@ -197,7 +198,7 @@ dependencies = [
 [[package]]
 name = "alice-det-math"
 version = "0.6.1"
-source = "git+https://github.com/ext-sakamoro/ALICE-DetMath?branch=main#61e1c66afcacc49a05c2707b79aec766a3008ab4"
+source = "git+https://github.com/ext-sakamoro/ALICE-DetMath?branch=main#75fc0145175055dd724842187684f54169959fbe"
 dependencies = [
  "bytemuck",
  "wide",
@@ -206,7 +207,7 @@ dependencies = [
 [[package]]
 name = "alice-ephemeris"
 version = "0.1.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Ephemeris?branch=main#538e33ce251c4043e28855dd056f4fbbe459d144"
+source = "git+https://github.com/ext-sakamoro/ALICE-Ephemeris?branch=main#61ea442ee89a87df66f412676f67fc7dc318dd21"
 dependencies = [
  "alice-det-math",
 ]
@@ -284,15 +285,15 @@ source = "git+https://github.com/ext-sakamoro/ALICE-Search?branch=main#6a2ee0d72
 [[package]]
 name = "alice-serial"
 version = "0.2.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Serial?branch=main#7899261f6b291edaa2a881838475f7bb49806d94"
+source = "git+https://github.com/ext-sakamoro/ALICE-Serial?branch=main#24d68eece8d057362bc467b2a0acef88e55802b9"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "alice-text"
-version = "3.0.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Text?branch=main#27b1224aa7237fa13337600fd180a3d7835c865a"
+version = "4.0.0"
+source = "git+https://github.com/ext-sakamoro/ALICE-Text?branch=main#e8d973f39c884c0ac7b34add0df81463b600a936"
 dependencies = [
  "alice-ephemeris",
  "alice-serial",
@@ -300,7 +301,6 @@ dependencies = [
  "clap",
  "lzma-rs",
  "memmap2",
- "mimalloc",
  "rayon",
  "regex",
  "serde",
@@ -313,7 +313,7 @@ dependencies = [
 [[package]]
 name = "alice-zip"
 version = "0.12.0"
-source = "git+https://github.com/ext-sakamoro/ALICE-Zip?branch=main#4d5acf2c2d94c1950a7ee724fcba8c95c283b3e8"
+source = "git+https://github.com/ext-sakamoro/ALICE-Zip?branch=main#963b047fb6909c5029b4d25c99005f612b2e4d07"
 dependencies = [
  "alice-det-math",
  "crc",
@@ -401,7 +401,7 @@ version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "76a5cf9d05ffa9c878c447b33b069605e890ebcd36d2761f86367873c2ecaa7f"
 dependencies = [
- "windows-sys 0.101.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -412,7 +412,7 @@ checksum = "2c2d00c1b2d84cef823d89d4da02ad8ff1e76c969e029da990b40f16dc834221"
 dependencies = [
  "anstyle",
  "once_cell_polyfill",
- "windows-sys 0.101.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3425,7 +3425,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54a351c59c9045dfd196da7bc84279dbe6d891c2fc0bb19b988de169dd60f1c9"
 dependencies = [
  "libc",
- "windows-sys 0.101.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3789,8 +3789,6 @@ version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
 dependencies = [
- "libc",
- "rand_chacha",
  "rand_core",
 ]
 
@@ -3809,9 +3807,6 @@ name = "rand_core"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
-dependencies = [
- "getrandom 0.2.17",
-]
 
 [[package]]
 name = "range-alloc"
